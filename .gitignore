@@ -221,6 +221,6 @@ tempCodeRunnerFile.py
 #.streamlit/secrets.toml
 
 logs/
-.flake8
+#.flake8
 
 data/
