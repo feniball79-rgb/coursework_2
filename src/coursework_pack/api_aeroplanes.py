@@ -1,6 +1,6 @@
+import json
 from typing import Any
 from requests import get
-from requests.exceptions import RequestException
 from coursework_pack.api_connector import APIConnector
 
 
@@ -19,50 +19,54 @@ class APIAeroplanes(APIConnector):
         return response.json()
 
 
-    def __get_aeroplanes(self, country: str) -> dict:
+    def __get_aeroplanes(self, country: str) -> list:
         headers_nominatim = {"User-Agent": "Test-app"}
         params_nominatim = {
             "country": country,
             "format": "json",
             "limit": 1}
-        try:
-            geo_state = self._get_json(
-                url=self.openstreetmap_url,
-                headers=headers_nominatim,
-                params=params_nominatim)
 
+        geo_state = self._get_json(
+            url=self.openstreetmap_url,
+            headers=headers_nominatim,
+            params=params_nominatim)
+
+        if not geo_state or "boundingbox" not in geo_state[0]:
+            raise ValueError(f"Страна {country} не найдена")
+        else:
             geo_coordinates = geo_state[0].get("boundingbox")
 
-            params = {
-                "lamin": float(geo_coordinates[0]),
-                "lamax": float(geo_coordinates[1]),
-                "lomin": float(geo_coordinates[2]),
-                "lomax": float(geo_coordinates[3]),
-            }
+        params = {
+            "lamin": float(geo_coordinates[0]),
+            "lamax": float(geo_coordinates[1]),
+            "lomin": float(geo_coordinates[2]),
+            "lomax": float(geo_coordinates[3]),
+        }
 
-            sky_flot = self._get_json(
-            url=self.opensky_url,
-            headers=None,
-            params=params)
+        sky_flot = self._get_json(
+        url=self.opensky_url,
+        params=params)
 
-            self.aeroplanes = sky_flot
-            return self.aeroplanes
+        self.aeroplanes = sky_flot
+        return self.aeroplanes.get("states") or []
 
-        except RequestException as r:
-            print(f"Возникла ошибка: {r}")
 
-    def get_aeroplanes(self, country: str) -> dict:
+    def get_aeroplanes(self, country: str) -> list:
         """
         Запускает приватный метод __get_aeroplanes
         :param country:
-        :return: dict
+        :return: list
         """
-        return self.__get_aeroplanes(country).get("states", [])
+        return  self.__get_aeroplanes(country)
+
 
 
 if __name__ == "__main__":
     api = APIAeroplanes()
-    print(api.get_aeroplanes("Canada"))
+    aeroplanes = api.get_aeroplanes("Canada")
 
-    print(type(api.get_aeroplanes("Canada")))
+    # print(type(api.get_aeroplanes("Canada")))
     # print(len(api.get_aeroplanes('Canada')))
+
+    # with open("../../data/canada_aeroplanes.json", "w", encoding="utf-8") as f:
+    #     json.dump(aeroplanes, f, ensure_ascii=False, indent=4)
