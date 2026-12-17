@@ -1,11 +1,10 @@
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from typing import Self
 
 
-class BaseAeroplanes(ABC):
-    """ Базовый абстрактный класс Aeroplanes """
+class APIConnector(ABC):
+    """Базовый абстрактный класс для работы с API"""
 
-    @classmethod
     @abstractmethod
-    def get_aeroplanes(cls, *args: Any, **kwargs: Any) -> Self:
+    def get_aeroplanes(self, country: str) -> Self:
         pass  # pragma: no cover
