@@ -1,5 +1,7 @@
 from typing import Any
+
 from requests import get
+
 from coursework_pack.api_connector import APIConnector
 
 
@@ -12,7 +14,7 @@ class APIAeroplanes(APIConnector):
 
     @staticmethod
     def _get_json(url: str, headers: dict[str, Any] | None = None, params: dict[str, Any] | None = None) -> Any:
-        """Вызывает GET-запрос, возвращает разобранный JSON или кидает RequestException"""
+        """Вызывает GET-запрос, возвращает разобранный JSON или кидает RequestException, сокращает массу кода."""
         response = get(url=url, headers=headers, params=params, timeout=3)
         response.raise_for_status()
         return response.json()
@@ -49,12 +51,7 @@ class APIAeroplanes(APIConnector):
         return self.__get_aeroplanes(country)
 
 
-if __name__ == "__main__":
-    api = APIAeroplanes()
-    aeroplanes = api.get_aeroplanes("Canada")
-    print(aeroplanes)
-
-
-
-
-
+# if __name__ == "__main__":
+#     api = APIAeroplanes()
+#     aeroplanes = api.get_aeroplanes("Canada")
+#     print(aeroplanes)
